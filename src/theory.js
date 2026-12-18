@@ -8,7 +8,7 @@ export const Q = {
   9: { i: [0, 4, 7, 10, 14], need: [4, 10, 14] }, maj9: { i: [0, 4, 7, 11, 14], need: [4, 11, 14] }, m9: { i: [0, 3, 7, 10, 14], need: [3, 10, 14] }, add9: { i: [0, 4, 7, 14], need: [4, 14] }, madd9: { i: [0, 3, 7, 14], need: [3, 14] },
   sus4: { i: [0, 5, 7], need: [5, 7] }, sus2: { i: [0, 2, 7], need: [2, 7] }, '7sus4': { i: [0, 5, 7, 10], need: [5, 10] }, 6: { i: [0, 4, 7, 9], need: [4, 9] }, m6: { i: [0, 3, 7, 9], need: [3, 9] }, '6/9': { i: [0, 4, 7, 9, 14], need: [4, 9, 14] },
   dim: { i: [0, 3, 6], need: [3, 6] }, dim7: { i: [0, 3, 6, 9], need: [3, 6, 9] }, m7b5: { i: [0, 3, 6, 10], need: [3, 6, 10] }, aug: { i: [0, 4, 8], need: [4, 8] }, '7#9': { i: [0, 4, 7, 10, 15], need: [4, 10, 15] }, '7b9': { i: [0, 4, 7, 10, 13], need: [4, 10, 13] },
-  11: { i: [0, 4, 7, 10, 14, 17], need: [10, 14, 17] }, m11: { i: [0, 3, 7, 10, 14, 17], need: [3, 10, 17] }, 13: { i: [0, 4, 7, 10, 14, 21], need: [4, 10, 21] }, mmaj7: { i: [0, 3, 7, 11], need: [3, 11] }, 5: { i: [0, 7], need: [7] },
+  11: { i: [0, 4, 7, 10, 14, 17], need: [10, 14, 17] }, m11: { i: [0, 3, 7, 10, 14, 17], need: [3, 10, 17] }, 13: { i: [0, 4, 7, 10, 14, 21], need: [4, 10, 21] }, mmaj7: { i: [0, 3, 7, 11], need: [3, 11] }, 5: { i: [0, 7], need: [7] }, '7alt': { i: [0, 4, 8, 10, 15], need: [4, 10, 15] },
 };
 const ALIAS = { M: '', maj: '', min: 'm', '-': 'm', M7: 'maj7', min7: 'm7', '-7': 'm7', min9: 'm9', 'maj7#11': 'maj7', 2: 'sus2', sus: 'sus4', '+': 'aug', o: 'dim', '°': 'dim', o7: 'dim7', '°7': 'dim7', 'm7b5': 'm7b5', 'ø': 'm7b5', 69: '6/9', '6add9': '6/9', '9sus4': '7sus4', 'm(add9)': 'madd9', '(add9)': 'add9', maj13: 'maj9', m13: 'm9', '7b5': '7', '7#5': '7', 'mMaj7': 'mmaj7', 'maj6': '6' };
 export function parseChord(s) {
@@ -23,7 +23,7 @@ export function mk(root, q, rn, bass = null, bn = null) {
 }
 const LET = 'CDEFGAB', NATPC = [0, 2, 4, 5, 7, 9, 11];
 const DEG = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 8: 5, 9: 5, 10: 6, 11: 6, 13: 1, 14: 1, 15: 1, 17: 3, 21: 5 };
-function named(rn, semis, deg) {
+export function named(rn, semis, deg) {
   const l = mod(LET.indexOf(rn[0]) + deg, 7), want = mod(pcOf(rn) + semis); let a = mod(want - NATPC[l]); if (a > 6) a -= 12;
   if (Math.abs(a) > 1) return (rn.includes('b') ? FL : SH)[want]; return LET[l] + (a > 0 ? '#' : a < 0 ? 'b' : '');
 }
@@ -31,7 +31,11 @@ export const spell = (rn, i, q = '') => named(rn, i, i === 9 && q === 'dim7' ? 6
 
 // ---- scales: one for every chord
 export const SC = { major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], mixolydian: [0, 2, 4, 5, 7, 9, 10], minor: [0, 2, 3, 5, 7, 8, 10], locrian: [0, 1, 3, 5, 6, 8, 10],
-  'harmonic minor': [0, 2, 3, 5, 7, 8, 11], 'phrygian dominant': [0, 1, 4, 5, 7, 8, 10], 'whole tone': [0, 2, 4, 6, 8, 10], diminished: [0, 2, 3, 5, 6, 8, 9, 11], 'major pentatonic': [0, 2, 4, 7, 9], 'minor pentatonic': [0, 3, 5, 7, 10], 'melodic minor': [0, 2, 3, 5, 7, 9, 11] };
+  'harmonic minor': [0, 2, 3, 5, 7, 8, 11], 'phrygian dominant': [0, 1, 4, 5, 7, 8, 10], 'whole tone': [0, 2, 4, 6, 8, 10], diminished: [0, 2, 3, 5, 6, 8, 9, 11], 'major pentatonic': [0, 2, 4, 7, 9], 'minor pentatonic': [0, 3, 5, 7, 10], 'melodic minor': [0, 2, 3, 5, 7, 9, 11], blues: [0, 3, 5, 6, 7, 10], 'major blues': [0, 2, 3, 4, 7, 9], 'lydian dominant': [0, 2, 4, 6, 7, 9, 10], altered: [0, 1, 3, 4, 6, 8, 10], 'half-whole diminished': [0, 1, 3, 4, 6, 7, 9, 10], 'harmonic major': [0, 2, 4, 5, 7, 8, 11], 'hungarian minor': [0, 2, 3, 6, 7, 8, 11], 'double harmonic': [0, 1, 4, 5, 7, 8, 11], 'mixolydian b6': [0, 2, 4, 5, 7, 8, 10], 'bebop dominant': [0, 2, 4, 5, 7, 9, 10, 11], hirajoshi: [0, 2, 3, 7, 8] };
+// letter to use for each note of scales that do not have exactly one note per letter
+const SD = { 'major pentatonic': [0, 1, 2, 4, 5], 'minor pentatonic': [0, 2, 3, 4, 6], blues: [0, 2, 3, 4, 4, 6], 'major blues': [0, 1, 2, 2, 4, 5], altered: [0, 1, 1, 2, 4, 5, 6], 'half-whole diminished': [0, 1, 1, 2, 3, 4, 5, 6], diminished: [0, 1, 2, 3, 4, 5, 5, 6], 'whole tone': [0, 1, 2, 3, 4, 6], 'bebop dominant': [0, 1, 2, 3, 4, 5, 6, 6], hirajoshi: [0, 1, 2, 4, 5] };
+export const mkScale = (rn, n) => { const r = pcOf(rn); return { root: r, rn, name: rn + ' ' + n, kind: n, pcs: SC[n].map(i => mod(r + i)), notes: SC[n].map((i, k) => named(rn, i, SD[n] ? SD[n][k] : k)) }; };
+export const DEGN = ['R', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
 const MODES = ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'minor', 'locrian'];
 export function scaleFor(c, key, mode = 'mode') {
   const K = SC.major.map(i => mod(key.maj + i)), minorish = /^(m(?!aj)|dim)/.test(c.q), mkS = (n, r = c.root, rn = c.rn) => ({ root: r, rn, name: rn + ' ' + n, kind: n, pcs: SC[n].map(i => mod(r + i)), notes: SC[n].map((i, k) => SC[n].length === 7 ? named(rn, i, k) : spell(rn, i)) });
@@ -184,3 +188,10 @@ const k = s => s.split('').map(x => x === 'x' ? -1 : +x);
 export const KNOWN = { C: k('x32010'), D: k('xx0232'), E: k('022100'), F: k('133211'), G: k('320003'), A: k('x02220'), B: k('x24442'), Am: k('x02210'), Bm: k('x24432'), Dm: k('xx0231'), Em: k('022000'), 'F#m': k('244222'), Cmaj7: k('x32000'), Fmaj7: k('xx3210'), Gmaj7: k('320002'), Amaj7: k('x02120'), Dmaj7: k('xx0222'), Emaj7: k('021100'), Am7: k('x02010'), Dm7: k('xx0211'), Em7: k('022030'), G7: k('320001'), C7: k('x32310'), D7: k('xx0212'), E7: k('020100'), A7: k('x02020'), B7: k('x21202'), Dsus4: k('xx0233'), Asus4: k('x02230'), Esus4: k('022200'), Asus2: k('x02200'), Dsus2: k('xx0230'), Cadd9: k('x32030'), Eadd9: k('024100'), Gadd9: k('320203'), Bm7: k('x24232'), Fm: k('133111'), Gsus4: k('330013'), Bsus4: k('x24452') };
 // piano: close position from the root, folded to stay inside two octaves starting at C
 export function pianoKeys(c) { const r = c.root, o = []; for (const i of Q[c.q].i) { let x = r + i; while (x > 23) x -= 12; if (!o.includes(x)) o.push(x); } if (c.bass != null) { const b = c.bass; if (b < r && !o.includes(b)) o.push(b); else if (!o.some(x => x % 12 === b)) o.push(b); } return o.sort((a, b) => a - b); }
+
+// ---- the other instruments the lessons are shown on
+export const INSTR = { gtr: { id: 'gtr', name: 'guitar', tune: GTR, frets: 24 }, bass: { id: 'bass', name: 'bass', tune: BASS, frets: 24 }, uke: { id: 'uke', name: 'ukulele', tune: [67, 60, 64, 69], frets: 15 }, mando: { id: 'mando', name: 'mandolin or violin', tune: [55, 62, 69, 76], frets: 20 }, banjo: { id: 'banjo', name: 'banjo (open G)', tune: [50, 55, 59, 62], frets: 22 } };
+// two notes at once on two different strings, as close together as possible (any octave)
+export function pairOn(P, tune, max, hand) { const lo = Math.min(...P), iv = Math.max(...P) - lo; let b = null, bs = 1e9; tune.forEach((o, i) => tune.forEach((q, j) => { if (i === j) return; for (let f = mod(lo - o); f <= max; f += 12) { const g = o + f + iv - q; if (g < 0 || g > max) continue; const s = Math.abs(g - f) * 1.1 + Math.abs(i - j) * .6 + f * .06 + (hand != null ? Math.abs(f - hand) * .1 : 0) + (f && g && Math.abs(g - f) > 4 ? 9 : 0); if (s < bs) { bs = s; b = [[i, f], [j, g]]; } } })); return b && (P[0] > P[1] ? [b[1], b[0]] : b); }
+// one finger shape for a chord on four strings: all its notes if they fit, low on the neck, the same note on top as the guitar
+const GC = new Map(); export function grip(tune, pcs, c, top, id) { const k = [id, pcs.join(), top].join('|'); if (GC.has(k)) return GC.get(k); let b = null, bs = 1e9; const n = tune.length, hiS = tune.indexOf(Math.max(...tune)); for (let w = 0; w <= 11; w++) { const opt = tune.map(o => { const L = []; for (const f of new Set([0, w, w + 1, w + 2, w + 3])) if (pcs.includes((o + f) % 12) && (f || w < 3)) L.push(f); return L.length ? L : [-1]; }); const rec = (i, f) => { if (i === n) { const snd = f.map((x, s) => x < 0 ? -1 : (tune[s] + x) % 12), have = new Set(snd.filter(x => x >= 0)), fr = f.filter(x => x > 0), s = (pcs.length - have.size) * 6 + (have.has(c.root) ? 0 : pcs.includes(c.root) ? 3 : 0) + (snd[hiS] === top ? 0 : 1.6) + w * .22 + (fr.length ? Math.max(...fr) - Math.min(...fr) : 0) * .5 + f.filter(x => x < 0).length * 2; if (s < bs) { bs = s; b = f; } return; } for (const x of opt[i]) rec(i + 1, [...f, x]); }; rec(0, []); } GC.set(k, b); return b; }

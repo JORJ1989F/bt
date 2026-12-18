@@ -25,3 +25,10 @@ export async function exportMp4({ renderer, engine, song, fps = 30, onp, live = 
   for (;;) { const r = await it.next(); if (r.done) break; await as.add(r.value); }
   await out.finalize(); onp?.(1); return new Blob([target.buffer], { type: 'video/mp4' });
 }
+
+// seconds for one frame, drawn and encoded, measured on frames spread through the song
+export async function trial({ renderer, song, frames }) {
+  const cv = renderer.cv, W = cv.width, H = cv.height, rate = Math.round(W * H * 3.1); if (!('VideoEncoder' in globalThis) || !(await canEncodeVideo('avc', { width: W, height: H, bitrate: rate }))) return .05;
+  const out = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() }), vs = new CanvasSource(cv, { codec: 'avc', bitrate: rate, keyFrameInterval: 4, latencyMode: 'quality' }); out.addVideoTrack(vs, { frameRate: 30 }); await out.start(); let t0 = 0, n = 0;
+  for (let k = 0; k < 4; k++) { const at = song.t0 + song.len * (.12 + k * .22); for (let i = 0; i < frames / 4; i++) { renderer.draw(at + i / 30); await vs.add(n / 30, 1 / 30); if (!n) t0 = performance.now(); n++; } await new Promise(r => setTimeout(r)); } await out.finalize(); return (performance.now() - t0) / 1000 / (n - 1);
+}

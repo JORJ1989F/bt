@@ -2,6 +2,9 @@
 // [id, name, category, ground, ink, accent, engine, motif, options]
 const SB = 'Sketch & Board', PI = 'Painting & Illustration', TC = 'Traditional Crafts', PP = 'Print & Printmaking', GT = 'Graphic & Type', LD = 'Line Diagrams', CT = 'Cartoons', GM = 'Games', FT = 'Film & Tape', SI = 'Screens & Interfaces', LL = 'Light & Lines', TD = '3D & Miniature', IE = 'Instruments & Evidence', DM = 'Data & Maps', ED = 'Edit & Documentary';
 const ROWS = [
+  ['polished-dark', 'Polished dark', 'Polished, not hand drawn', '#141a22', '#f3f6fa', '#4cc2ff', 'flat', 'clean', { clean: 1, on: '#04202f', soft: '#8b98a8', chip: '#26303c' }],
+  ['polished-light', 'Polished light', 'Polished, not hand drawn', '#eef1f5', '#18212c', '#e2512b', 'flat', 'clean', { clean: 1, on: '#ffffff', soft: '#6b7785', chip: '#ffffff' }],
+  ['polished-studio', 'Polished studio', 'Polished, not hand drawn', '#1b1714', '#faf5ee', '#f5b83d', 'flat', 'clean', { clean: 1, on: '#2a1c00', soft: '#a3978a', chip: '#352d27' }],
   ['chalkboard', 'Chalkboard', SB, '#26332c', '#f6f3e8', '#ffab59', 'chalk', 'board', {}],
   ['whiteboard', 'Whiteboard Explainer', SB, '#f7f8f8', '#24282c', '#d9573f', 'marker', 'whiteboard', { w: 1.1 }],
   ['one-line', 'One-line Drawing', SB, '#efece5', '#1d1c1b', '#c8322b', 'pen', 'paper', { w: .62 }],
@@ -103,5 +106,5 @@ const ROWS = [
   ['news-package', 'Broadcast News Package', ED, '#1b1c20', '#ffffff', '#fbd21a', 'flat', 'newsbars', { c2: '#34301a', pop: 1, w: 1.1 }],
 ];
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = h => { const [r, g, b] = hex(h); return (r * .3 + g * .59 + b * .11) / 255; };
-export const THEMES = Object.fromEntries(ROWS.map(([id, name, cat, ground, ink, accent, engine, motif, o]) => [id, { id, name, cat, ground, ink, accent, engine, motif, light: lum(ground) > .5, on: o.on || (lum(accent) > .5 ? '#10140f' : '#ffffff'), w: 1, ...o }]));
+export const THEMES = Object.fromEntries(ROWS.map(([id, name, cat, ground, ink, accent, engine, motif, o]) => [id, { id, name, cat, ground, ink, accent, engine, motif, light: lum(ground) > .5, on: o.on || (lum(accent) > .5 ? '#10140f' : '#ffffff'), w: 1, ...o, ...(o.clean ? { flatPanel: id === 'polished-light' ? '#fcfcfd' : id === 'polished-dark' ? '#1f252d' : '#28231f' } : {}) }]));
 export { hex, lum };
