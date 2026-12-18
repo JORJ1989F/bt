@@ -1,0 +1,10 @@
+{
+  "name": "chalktab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Produced by Jack Orville Rose Jr",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "mediabunny": "1.66.8", "@mediabunny/aac-encoder": "1.66.8" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
