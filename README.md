@@ -1,6 +1,6 @@
 # ChalkTab
 
-Turns MIDI and Guitar Pro files into play-along videos: chords, scales, guitar and bass tab, full fretboards, 88-key pianos and drums, drawn note by note in 102 styles. It also has a built-in library of 5,500 songs, progressions and guitar lessons.
+Turns MIDI and Guitar Pro files into play-along videos: chords, scales, guitar and bass tab, full fretboards, 88-key pianos and drums, drawn note by note in 102 styles. It also has a built-in library of 6,500 songs, drum loops, progressions and guitar lessons.
 
 Produced by Jack Orville Rose Jr
 
@@ -32,6 +32,7 @@ Open the **Library** tab, pick a set, search it and press any title to play it. 
 | Andalusian cadences and songs | 500 |
 | Blues, bluegrass and jazz progressions | 500 each |
 | Christmas songs (41 public domain carols in many styles) | 500 |
+| Drum loops, each as a short song to play along with | 1,000 |
 | Lessons: scales, melodic patterns, intervals and chords | 500 each |
 
 **Export all** saves a whole set into a folder you choose. Choose the same folder again later and it carries on where it stopped.
@@ -41,6 +42,8 @@ Open the **Library** tab, pick a set, search it and press any title to play it. 
 ## Song builder
 
 Press **Song builder** to lay out your own chord progressions on a timeline. Drag chords to move them, drag an edge to change the length, choose the band style, and decide who plays in each section. The board and the video follow along. There are ready-made progressions to start from, and **Copy to the song builder** in the Music tab turns any song into one you can edit.
+
+**Drum loops:** 1,000 loops in 25 styles (40 each), from rock, funk and jazz to trap, Latin and waltz. Press the arrow to hear one at your tempo, press its name to put it in a section, and press any square of the grid to change a hit. The drum pattern and the kit appear on the board and in the video. To put a loop in any other song, use **Drum loop** in the **Music** tab.
 
 Your songs are saved in the browser you made them in. Use **Save project** to keep a copy or move them to another computer, and **Save as MIDI** to open them in other music software.
 
