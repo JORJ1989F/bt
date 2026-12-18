@@ -36,7 +36,7 @@ export function parseMidi(buf) {
     if (!Object.keys(ch).length && name && !S.title) S.title = name;
     p = end;
   }
-  if (!S.tracks.length) throw new Error('No notes were found in this file.');
+  if (!S.tracks.length) throw new Error('There are no notes in this file. Try another copy, or save it again from the program that made it.');
   if (!S.tempos.length || S.tempos[0].t > 0) S.tempos.unshift({ t: 0, us: 500000 });
   if (!S.sigs.length || S.sigs[0].t > 0) S.sigs.unshift({ t: 0, n: 4, d: 4 });
   S.end = Math.max(...S.tracks.flatMap(q => [q.notes.reduce((m, n) => Math.max(m, n.t + n.d), 0)]));

@@ -37,11 +37,11 @@ Open the **Library** tab, pick a set, search it and press any title to play it. 
 
 **Export all** saves a whole set into a folder you choose. Choose the same folder again later and it carries on where it stopped.
 
-**Transpose every song** in the Library moves all the songs and progressions by any number of half steps, or puts every one in the same key. One song can be moved on its own in the **Music** tab.
+**Transpose every song** (in the Library, under "Transpose, instruments, batch export") moves all the songs and progressions by any number of half steps, or puts every one in the same key. One song can be moved on its own in the **Music** tab.
 
 ## Song builder
 
-Press **Song builder** to lay out your own chord progressions on a timeline. Drag chords to move them, drag an edge to change the length, choose the band style, and decide who plays in each section. The board and the video follow along. There are ready-made progressions to start from, and **Copy to the song builder** in the Music tab turns any song into one you can edit.
+Press **Song builder** at the top to lay out your own chord progressions on a timeline. Drag chords to move them, drag an edge to change the length, choose the band style, and decide who plays in each section. The board and the video follow along. There are ready-made progressions to start from, and **Copy to the song builder** in the Music tab turns any song into one you can edit.
 
 **Drum loops:** 1,000 loops in 25 styles (40 each), from rock, funk and jazz to trap, Latin and waltz. Press the arrow to hear one at your tempo, press its name to put it in a section, and press any square of the grid to change a hit. The drum pattern and the kit appear on the board and in the video. To put a loop in any other song, use **Drum loop** in the **Music** tab.
 
@@ -50,7 +50,8 @@ Your songs are saved in the browser you made them in. Use **Save project** to ke
 ## Using it
 
 - **Polished look**: switches between hand drawn and clean typeset boards.
-- **Music**: title, key, chords, which part is the lead or the bass, and which section to film.
+- **The neck under the board** is the whole song: every fret is a bar, the melody sits on the strings it is played on, and the sections are labelled above it. Press anywhere to jump. With the keyboard, the arrow keys move one bar and Page Up and Page Down one section.
+- **Music**: title, key (a circle of fifths: pick a key and a library song moves into it), chords, which part is the lead or the bass, and which section to film.
 - **Style**: 102 looks: 99 based on the Lemo-Opuscar styles and 3 polished ones.
 - **Diagrams**: choose the instruments, and press **Edit** beside any diagram to change its title, text size, dots, fret range, octaves, color, size and place. Add your own text, and set colors and text size for the whole board. **Arrange diagrams** lets you drag and resize.
 - **Sound**: play your own MP3 (polished or untouched), or build the music from the MIDI with real instrument samples. The "make it sound real" settings come from EasyMix Studio. You can also load your own `.sf2` SoundFont.

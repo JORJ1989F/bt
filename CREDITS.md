@@ -35,3 +35,5 @@ The carols come from the Open Hymnal Project (http://openhymnal.org/), maintaine
 ## Typeface
 
 The polished look uses Inter by The Inter Project Authors, SIL Open Font License 1.1. The licence is in `src/fonts/Inter-LICENSE.txt`.
+
+- Interface typefaces: Besley (The Besley Project Authors) and Libre Franklin (The Libre Franklin Project Authors), SIL Open Font License 1.1. The licenses are in `src/fonts`.
