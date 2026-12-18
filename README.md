@@ -37,7 +37,7 @@ Open the **Library** tab, pick a set, search it and press any title to play it. 
 
 **Export all** saves a whole set into a folder you choose. Choose the same folder again later and it carries on where it stopped.
 
-**Transpose every song** (in the Library, under "Transpose, instruments, batch export") moves all the songs and progressions by any number of half steps, or puts every one in the same key. One song can be moved on its own in the **Music** tab.
+**Transpose every song** (in the Library, under "Transpose, diagrams on or off, batch export") moves all the songs and progressions by any number of half steps, or puts every one in the same key. One song can be moved on its own in the **Music** tab.
 
 ## Song builder
 
@@ -51,6 +51,8 @@ Your songs are saved in the browser you made them in. Use **Save project** to ke
 
 - **Polished look**: switches between hand drawn and clean typeset boards.
 - **The neck under the board** is the whole song: every fret is a bar, the melody sits on the strings it is played on, and the sections are labelled above it. Press anywhere to jump. With the keyboard, the arrow keys move one bar and Page Up and Page Down one section.
+- **Mute** any track with the buttons under the neck. The **Sound** tab also has a fader and **Solo** for each track, and a switch to mute the same parts in every song. An MP3 of your own has no separate tracks; press **Play it from the notes** to mute parts.
+- **Turn diagrams on or off** in the **Diagrams** tab (or in the Library, under "Transpose, diagrams on or off, batch export"). The ones left grow to fill the board.
 - **Music**: title, key (a circle of fifths: pick a key and a library song moves into it), chords, which part is the lead or the bass, and which section to film.
 - **Style**: 102 looks: 99 based on the Lemo-Opuscar styles and 3 polished ones.
 - **Diagrams**: choose the instruments, and press **Edit** beside any diagram to change its title, text size, dots, fret range, octaves, color, size and place. Add your own text, and set colors and text size for the whole board. **Arrange diagrams** lets you drag and resize.
