@@ -31,5 +31,5 @@ export function chain(o, fs) {
   if (o.drift) C.push(drift(fs, o.drift, o.speed || .6));
   if (o.easy) eq(['pk', 3300, -2.5 * p('easy'), 1], ['hs', 6500, -5 * p('easy'), .7]); if (o.air) eq(['hs', 11500, o.air, .6]); if (o.tuck) eq(['lp', 16000 - 9000 * p('tuck'), 0, .54], ['lp', 16000 - 9000 * p('tuck'), 0, 1.31]);
   if (o.glue) { const a = p('glue'); C.push(keepLevel(compress(fs, 15 + 40 * a), 18), sat(10 + 25 * a)); eq(['ls', 180, 1.5 * a, .7], ['hs', 9000, -1.5 * a, .7]); }
-  return (X, t0) => { for (const f of C) f(X, t0); };
+  return Object.assign((X, t0) => { for (const f of C) f(X, t0); }, { steps: C });
 }

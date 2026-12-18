@@ -28,14 +28,14 @@ export class Engine {
   }
   // set up a performance. file: {buf, mode: 'bed' | 'main', offset}
   async set(P, o = {}) {
-    this.P = P; this.file = o.file || null; this.gain = this.post = 1; this.next = null; this.mix = o.mix || {}; this.sf = o.sf || null; const rc = o.polish === 'auto' || !o.polish ? autoRecipe(P) : o.polish; this.recipe = rc; this.pz = o.dry ? {} : rc === 'off' ? { size: P.drums ? 18 : 60, wet: P.drums ? 14 : 22 } : rc === 'custom' ? { ...o.custom } : { ...RECIPES[rc][1] }; const need = new Set(); for (const t of P.tracks) need.add(PACK[t.patch] || t.patch);
+    this.P = P; this.rc = new Map(); this.file = o.file || null; this.gain = this.post = 1; this.next = null; this.mix = o.mix || {}; this.sf = o.sf || null; const rc = o.polish === 'auto' || !o.polish ? autoRecipe(P) : o.polish; this.recipe = rc; this.pz = o.dry ? {} : rc === 'off' ? { size: P.drums ? 18 : 60, wet: P.drums ? 14 : 22 } : rc === 'custom' ? { ...o.custom } : { ...RECIPES[rc][1] }; const need = new Set(); for (const t of P.tracks) need.add(PACK[t.patch] || t.patch);
     if (!(this.file && this.file.mode === 'main') && !this.sf) for (const n of need) await this.pack(n); this.len = Math.max(P.end + 4.5, this.file?.mode === 'main' ? this.file.buf.duration - (this.file.offset || 0) : 0, 1); this.blocks = Math.ceil(this.len / BLK);
     const eq = {}; P.tracks.forEach((t, i) => { (eq[t.patch] ??= []).push(i); }); P.tracks.forEach((t, i) => { const L = eq[t.patch], k = L.indexOf(i); t.pan = /drums|sub|ebass|upright/.test(t.patch) ? 0 : L.length > 1 ? (k / (L.length - 1) - .5) * 1.2 : { piano: 0, strings: .12, eguitar: -.2, dist: .25, nylon: -.22, steel: .2, flute: .1, koto: -.16 }[t.patch] ?? (i % 2 ? .18 : -.18); if (t.patch === 'piano' && L.length > 1) t.pan = (k ? -1 : 1) * .12; });
     let best = [0, 0]; const D = new Float32Array(this.blocks + 1); for (const n of P.notes) D[Math.floor(n.t / BLK)] += n.v; const ord = [...D.keys()].sort((a, b) => D[b] - D[a]).slice(0, 2), L = []; for (const i of ord) { const X = await this.raw(i); L.push([loud(...X, BLK * SR), X.map(x => x.slice(0, BLK * SR)), i]); } void best;
     const top = L.sort((a, b) => b[0] - a[0])[0], want = P.drums ? -11.5 : -13.5; this.gain = Math.min(30, Math.max(.02, 10 ** ((-15 - top[0]) / 20))); for (const x of top[1]) for (let k = 0; k < x.length; k++) x[k] *= this.gain; const f = this.polisher(); f?.(top[1], top[2] * BLK); this.post = Math.min(4, Math.max(.2, 10 ** ((want - loud(...top[1], BLK * SR)) / 20))); this.reset();
   }
   polisher() { return this.recipe === 'off' ? null : chain(this.pz, SR); }
-  reset() { this.next = null; }
+  reset() { this.next = null; this.tok = (this.tok || 0) + 1; }
   async raw(i) {
     const a = i * BLK, c = new OfflineAudioContext(2, (BLK + TAIL) * SR, SR), P = this.P, master = c.createGain(); master.connect(c.destination); const pz = this.pz, kind = pz.size ?? 25;
     const rv = c.createConvolver(); rv.normalize = false; rv.buffer = this.impulse(kind); const rg = c.createGain(); rg.gain.value = (pz.wet ?? 0) / 28; const rh = c.createBiquadFilter(); rh.type = 'highpass'; rh.frequency.value = 170; rh.connect(rv); rv.connect(rg); rg.connect(master);
@@ -92,14 +92,18 @@ export class Engine {
     for (const d of [-6, 5]) { const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f0; o.detune.value = d; f.type = 'lowpass'; f.frequency.value = 900 + 3600 * v; g.gain.setValueAtTime(0, at0); g.gain.linearRampToValueAtTime(.16 * (.3 + v), at0 + .02); g.gain.setTargetAtTime(0, Math.max(at0, end), .06); o.connect(f).connect(g).connect(out); o.start(at0); o.stop(stop); }
   }
   // finished stereo block i (in order, or after a jump): tails carried over, levelled, limited
+  // raw sound is kept for a moment, so Play starts at once and nothing is worked out twice
+  async raw2(i) { this.rc ??= new Map(); if (!this.rc.has(i)) { this.rc.set(i, this.raw(i)); for (const k of this.rc.keys()) if (this.rc.size > 3 && k !== i) this.rc.delete(k); } return this.rc.get(i); }
+  warm(t) { if (this.P) this.raw2(Math.max(0, Math.min(this.blocks - 1, Math.floor(t / BLK)))).catch(() => { }); }
   async block(i) {
-    if (!this.next || this.next.i !== i) { this.next = { i, L: new Float32Array(TAIL * SR), R: new Float32Array(TAIL * SR), env: 1, fx: this.polisher() }; if (i > 0) { const [a, b] = await this.raw(i - 1); this.next.L.set(a.subarray(BLK * SR)); this.next.R.set(b.subarray(BLK * SR)); } }
-    const q = this.next, [a, b] = await this.raw(i), n = BLK * SR, m = TAIL * SR, L = new Float32Array(n), R = new Float32Array(n), tl = new Float32Array(m), tr = new Float32Array(m), g = this.gain;
+    const tok = this.tok, rest = () => new Promise(r => setTimeout(r));
+    if (!this.next || this.next.i !== i) { this.next = { i, L: new Float32Array(TAIL * SR), R: new Float32Array(TAIL * SR), env: 1, fx: this.polisher() }; if (i > 0) { const [a, b] = await this.raw2(i - 1); this.next.L.set(a.subarray(BLK * SR)); this.next.R.set(b.subarray(BLK * SR)); } }
+    const q = this.next, [a, b] = await this.raw2(i), n = BLK * SR, m = TAIL * SR, L = new Float32Array(n), R = new Float32Array(n), tl = new Float32Array(m), tr = new Float32Array(m), g = this.gain;
     for (let k = 0; k < n; k++) { L[k] = (a[k] + (k < m ? q.L[k] : 0)) * g; R[k] = (b[k] + (k < m ? q.R[k] : 0)) * g; } for (let k = 0; k < m; k++) { tl[k] = a[n + k]; tr[k] = b[n + k]; }
-    q.fx?.([L, R], i * BLK); if (this.post !== 1) for (let k = 0; k < n; k++) { L[k] *= this.post; R[k] *= this.post; }
-    let e = q.env; const ahead = 96, rl = 1 - Math.exp(-1 / (.12 * SR)), C = .84; for (let k = 0; k < n; k++) { const j = Math.min(n - 1, k + ahead), p = Math.max(Math.abs(L[j]), Math.abs(R[j])), w = p > C ? C / p : 1; e = w < e ? e + (w - e) * .06 : e + (1 - e) * rl; let x = L[k] * e, y = R[k] * e; L[k] = Math.abs(x) > C ? Math.sign(x) * (C + .1 * Math.tanh((Math.abs(x) - C) / .1)) : x; R[k] = Math.abs(y) > C ? Math.sign(y) * (C + .1 * Math.tanh((Math.abs(y) - C) / .1)) : y; }
+    await rest(); if (q.fx) for (const f of q.fx.steps) { f([L, R], i * BLK); await rest(); } if (this.post !== 1) for (let k = 0; k < n; k++) { L[k] *= this.post; R[k] *= this.post; }
+    await rest(); let e = q.env; const ahead = 96, rl = 1 - Math.exp(-1 / (.12 * SR)), C = .84; for (let k = 0; k < n; k++) { const j = Math.min(n - 1, k + ahead), p = Math.max(Math.abs(L[j]), Math.abs(R[j])), w = p > C ? C / p : 1; e = w < e ? e + (w - e) * .06 : e + (1 - e) * rl; let x = L[k] * e, y = R[k] * e; L[k] = Math.abs(x) > C ? Math.sign(x) * (C + .1 * Math.tanh((Math.abs(x) - C) / .1)) : x; R[k] = Math.abs(y) > C ? Math.sign(y) * (C + .1 * Math.tanh((Math.abs(y) - C) / .1)) : y; }
     const fs = this.len - i * BLK; if (fs < BLK) { const s = Math.max(0, Math.round((fs - 2) * SR)), z = Math.round(fs * SR); for (let k = s; k < n; k++) { const u = Math.max(0, 1 - (k - s) / (z - s)); L[k] *= u * u; R[k] *= u * u; } }
-    this.next = { i: i + 1, L: tl, R: tr, env: e, fx: q.fx }; const o = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: SR }); o.copyToChannel(L, 0); o.copyToChannel(R, 1); return o;
+    if (this.tok === tok) this.next = { i: i + 1, L: tl, R: tr, env: e, fx: q.fx }; const o = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: SR }); o.copyToChannel(L, 0); o.copyToChannel(R, 1); return o;
   }
 }
 function loud(x, y, n) { // K-weighted level of one block
